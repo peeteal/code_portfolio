@@ -521,11 +521,11 @@ r = np.fft.ifft2(R)</code></pre>
       </div>
       <ul class="built">
         <li><b>Procedural levels</b><p>Every area is built from the run's seed: rooms as rectangles or cellular-automata caverns, joined by a minimum spanning tree plus extra corridors, then flood-filled so every exit, spawn and chest is reachable. A validator re-rolls any area that fails. Layers come in segments of three that share a biome and its variants, and a save keeps only the seed, the plan and what changed.</p></li>
-        <li><b>Procedural music</b><p>Composed, synthesised and mixed while the game plays. Exploring brings low strings, a male choir, harp, distant horns and drones. Fights switch to string ostinatos and war drums, and bosses to tribal drums and chant.</p></li>
+        <li><b>Procedural music</b><p>Composed, synthesised and mixed while the game plays, shifting with what is happening: exploring, fights and boss encounters each get their own score.</p></li>
         <li><b>Generated art</b><p>Sprites are painted in code. Weapons and armour are assembled from rolled parts that set both their stats and their look, and foes roll skins and enchantments per layer. Normal maps are generated for 2D lighting and soft shadows.</p></li>
-        <li><b>Difficulty and loot</b><p>One logarithmic depth curve, capped at layer 300, drives foe health, damage, armour and item level. A separate, uncapped curve drives drop chance and rarity.</p></li>
+        <li><b>Difficulty and loot</b><p>Danger and rewards both scale with depth, each on its own curve.</p></li>
         <li><b>Multiplayer, in progress</b><p>An optional add-on over Steam P2P. Headless child processes simulate each occupied cave area, while every player keeps ownership of their own character and save.</p></li>
-        <li><b>Testing</b><p>About 30,000 headless checks cover combat, items, loot, layers 1 to 60, every boss move and save migration. An autoplay bot explores, fights and descends run after run, reporting every script error.</p></li>
+        <li><b>Testing</b><p>Automated headless tests, plus a bot that plays the game and reports errors.</p></li>
       </ul>
     </div>
   </section>
