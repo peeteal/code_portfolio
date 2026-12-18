@@ -128,7 +128,31 @@ pre { background: var(--vp-deep); padding: 16px 18px; overflow-x: auto; line-hei
 .vp .city .stages h3 { font-size: 1.12rem; }
 .play-open { display: inline-block; margin-top: 16px; font: 500 .82rem var(--mono); padding: .5em .95em; border: 1px solid var(--vp-ink); color: var(--vp-ink); text-decoration: none; }
 .play-open:hover { background: var(--vp-deep); color: var(--vp-ink); }
-dialog.letter.video { width: min(1100px, calc(100vw - 32px)); }
+.stage-fig { margin-top: 16px; max-width: 420px; }
+.stage-fig.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 8px; }
+.stage-fig a, .city-result a { display: block; }
+.stage-fig img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; }
+.stage-fig.two img { aspect-ratio: 1; }
+.stage-fig figcaption { grid-column: 1 / -1; }
+.city-result { margin-top: clamp(20px, 3vw, 36px); }
+.city-result img { display: block; width: 100%; height: auto; }
+.city figcaption { color: var(--vp-muted); margin-top: 8px; }
+dialog.letter.video { width: min(1240px, calc(100vw - 32px), calc((88vh - 64px) * 16 / 9 + 280px)); }
+.video-body { display: grid; grid-template-columns: minmax(0, 1fr) 280px; min-height: 0; }
+.video-side { position: relative; border-left: 1px solid var(--line); }
+.video-list { position: absolute; inset: 0; overflow-y: auto; margin: 0; padding: 0; list-style: none; }
+.video-list button { display: grid; grid-template-columns: 1.6em minmax(0, 1fr) auto; gap: 8px; width: 100%; padding: 10px 14px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--ink); font: 400 .88rem/1.35 var(--body); text-align: left; cursor: pointer; }
+.video-list button:hover { background: var(--surface); color: var(--ink); }
+.video-list button:focus-visible { outline-color: var(--accent); outline-offset: -3px; }
+.video-list button[aria-current] { background: var(--surface); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+.video-list span:first-child, .video-list span:last-child { color: var(--muted); font-family: var(--mono); font-size: .76rem; font-weight: 400; line-height: 1.6; }
+@media (max-width: 820px) {
+  dialog.letter.video { width: calc(100vw - 32px); }
+  .video-body { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+  .stage-fig { margin-bottom: 10px; }
+  .video-side { border-left: 0; }
+  .video-list { position: static; max-height: 38vh; }
+}
 .video-frame { aspect-ratio: 16 / 9; background: #000; }
 .video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 .fig-vp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; margin-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(28px, 4vw, 48px); }
@@ -400,35 +424,48 @@ r = np.fft.ifft2(R)</code></pre>
         <ol class="stages">
           <li>
             <span class="n">1</span>
-            <div><h3>Prepare the data</h3><code>QGIS · BlenderGIS</code></div>
+            <div><h3>Prepare the data</h3><code>QGIS · BlenderGIS</code>
+              <figure class="stage-fig"><a href="city-1-data.jpg"><img src="city-1-data.jpg" width="1236" height="928" alt="Map layers for one site as purple, pink, grey and blue shapes over a greyscale elevation raster." loading="lazy"></a><figcaption class="cap">Velký Háj in QGIS, over the elevation raster.</figcaption></figure>
+            </div>
             <p>IPR's layers for site outlines, planned development, existing streets, parks and height limits go from FileGDB to Shapefile in QGIS, then into 3D through Blender and on to Houdini. A 1 m elevation raster is clipped per site, and the terrain can be masked by height, curvature and slope to keep only buildable ground.</p>
           </li>
           <li>
             <span class="n">2</span>
-            <div><h3>Trace the street graph</h3><code>Tensor fields · VEX</code></div>
+            <div><h3>Trace the street graph</h3><code>Tensor fields · VEX</code>
+              <figure class="stage-fig two"><a href="city-2-tensor-field.jpg"><img src="city-2-tensor-field.jpg" width="710" height="676" alt="Grid of small red and blue direction marks turning around a central point." loading="lazy"></a><a href="city-2-street-graph.jpg"><img src="city-2-street-graph.jpg" width="791" height="728" alt="White street lines on black, forming arcs and spokes inside a circle." loading="lazy"></a><figcaption class="cap">A radial tensor field and a street graph from one.</figcaption></figure>
+            </div>
             <p>A tensor field blends grid and radial patterns, the terrain gradient, the site boundary and existing streets, each with its own falloff. Streets are traced along it with fourth-order Runge–Kutta from a priority queue of seed points and snap to nearby junctions. Main streets go first and bound a denser pass of side streets. Houdini networks can't recurse, so the tracer was rewritten as nested loops.</p>
           </li>
           <li>
             <span class="n">3</span>
-            <div><h3>Build roads and junctions</h3><code>Custom SOP network</code></div>
+            <div><h3>Build roads and junctions</h3><code>Custom SOP network</code>
+              <figure class="stage-fig"><a href="city-3-roads.jpg"><img src="city-3-roads.jpg" width="774" height="708" alt="Grey road surfaces joined by green junctions on a black background." loading="lazy"></a><figcaption class="cap">Roads in grey, junctions in green.</figcaption></figure>
+            </div>
             <p>Houdini's LABS road generator broke on wide roads, so junctions are built from scratch: arms are sorted by angle, cuts are merged where streets meet at a shallow angle, and the gaps are skinned into quads. Roads are swept as ribbons whose width follows the street's importance.</p>
           </li>
           <li>
             <span class="n">4</span>
-            <div><h3>Split blocks into lots</h3><code>LABS Lot Subdivision</code></div>
+            <div><h3>Split blocks into lots</h3><code>LABS Lot Subdivision</code>
+              <figure class="stage-fig"><a href="city-4-lots.jpg"><img src="city-4-lots.jpg" width="1135" height="732" alt="Plan of a site cut by white streets into blocks, with every lot in a different colour." loading="lazy"></a><figcaption class="cap">Blocks split into lots.</figcaption></figure>
+            </div>
             <p>Roads and pavements are cut out of the site to leave building blocks, and blocks that break the plan's buildability rule are dropped. Each block is pre-split with a grid so the pieces are close to convex, then divided into lots aligned to its longest edge. Lots without street frontage can be left empty as courtyards.</p>
           </li>
           <li>
             <span class="n">5</span>
-            <div><h3>Raise buildings and roofs</h3><code>PolyExpand2D · PolyExtrude</code></div>
+            <div><h3>Raise buildings and roofs</h3><code>PolyExpand2D · PolyExtrude</code>
+              <figure class="stage-fig two"><a href="city-5-hipped-roof.jpg"><img src="city-5-hipped-roof.jpg" width="1266" height="728" alt="Four-floor building model with a hipped roof." loading="lazy"></a><a href="city-5-mansard-roof.jpg"><img src="city-5-mansard-roof.jpg" width="1000" height="494" alt="Three-floor building model with a mansard roof." loading="lazy"></a><figcaption class="cap">Hipped and mansard roofs.</figcaption></figure>
+            </div>
             <p>Lots are inset and extruded floor by floor, up to the limit read from the height-regulation layer. Larger footprints can become blocks of five floors or more, and the rest stay at four or fewer. Roofs are flat, hipped or mansard within set pitch ranges, and fall back to flat when the shape doesn't allow them.</p>
           </li>
           <li>
             <span class="n">6</span>
-            <div><h3>Fit to the terrain</h3><code>HeightField Flatten</code></div>
+            <div><h3>Fit to the terrain</h3><code>HeightField Flatten</code>
+              <figure class="stage-fig"><a href="city-6-terrain.jpg"><img src="city-6-terrain.jpg" width="1067" height="542" alt="Ground-level view of pale pink lots, with strongly adjusted slopes marked in red." loading="lazy"></a><figcaption class="cap">Lots in pink, large slope changes in red.</figcaption></figure>
+            </div>
             <p>The terrain is flattened under roads and pavements and the geometry is projected onto it. Each building sits at the average height of its lot's street edge, and the ground under its footprint is levelled to match.</p>
           </li>
         </ol>
+        <figure class="city-result"><a href="city-result.jpg"><img src="city-result.jpg" width="1600" height="798" alt="Generated streets and buildings placed in an aerial 3D view of Prague, between fields and existing housing." loading="lazy"></a><figcaption class="cap">A generated proposal for Na Dědině, placed in the 3D model of Prague.</figcaption></figure>
       </div>
       <div class="fig-vp">
         <figure>
@@ -665,8 +702,29 @@ r = np.fft.ifft2(R)</code></pre>
     <a href="https://www.youtube.com/playlist?list=PLTkYoNxLNgdMdlWWhGqSEVDD-qkEfBSUt" target="_blank" rel="noopener">Open on YouTube</a>
     <button class="letter-close" type="button">Close</button>
   </div>
-  <div class="video-frame">
-    <iframe data-src="https://www.youtube-nocookie.com/embed/videoseries?list=PLTkYoNxLNgdMdlWWhGqSEVDD-qkEfBSUt&amp;rel=0" title="Procedural generation of urban plannings according to rules, YouTube playlist" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  <div class="video-body">
+    <div class="video-frame">
+      <iframe title="City generator video player" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+    <div class="video-side">
+      <ol class="video-list" aria-label="Videos in the playlist">
+        <li><button type="button" data-id="WjCvGTmr_vI"><span>1</span><span>Tensor field edit</span><span>1:00</span></button></li>
+        <li><button type="button" data-id="nnn_YmzprsY"><span>2</span><span>Tensor objects</span><span>0:43</span></button></li>
+        <li><button type="button" data-id="1upKtauUrAk"><span>3</span><span>Tensor controls</span><span>0:45</span></button></li>
+        <li><button type="button" data-id="RyPEywbxSDY"><span>4</span><span>Merged roads</span><span>0:56</span></button></li>
+        <li><button type="button" data-id="IXgRbwCvTKg"><span>5</span><span>Road control</span><span>0:46</span></button></li>
+        <li><button type="button" data-id="e_AhN4TkwL4"><span>6</span><span>Road artifact fix</span><span>0:25</span></button></li>
+        <li><button type="button" data-id="gLgZMQR0bow"><span>7</span><span>Intersection resolution</span><span>0:18</span></button></li>
+        <li><button type="button" data-id="V9CAzjwZ7q8"><span>8</span><span>Artifact fix</span><span>0:13</span></button></li>
+        <li><button type="button" data-id="uDUZyH0lIcM"><span>9</span><span>Process up to subdivision</span><span>0:53</span></button></li>
+        <li><button type="button" data-id="b5rZ5gCeAUo"><span>10</span><span>Polygon control and subdivision</span><span>1:00</span></button></li>
+        <li><button type="button" data-id="RzVcC62R9PQ"><span>11</span><span>Lot user control</span><span>0:38</span></button></li>
+        <li><button type="button" data-id="1z3GWrJWJLM"><span>12</span><span>Building control</span><span>0:51</span></button></li>
+        <li><button type="button" data-id="_jcvAlSC1sA"><span>13</span><span>Lot blast control</span><span>0:57</span></button></li>
+        <li><button type="button" data-id="UjNZm1H71Vc"><span>14</span><span>Inset control</span><span>0:33</span></button></li>
+        <li><button type="button" data-id="K-M6ZDIeXSA"><span>15</span><span>Total preview</span><span>0:32</span></button></li>
+      </ol>
+    </div>
   </div>
 </dialog>
 
@@ -675,15 +733,46 @@ r = np.fft.ifft2(R)</code></pre>
   const dlg = document.getElementById('playlist');
   const opener = document.querySelector('.play-open');
   if (!dlg || !opener || typeof dlg.showModal !== 'function') return;
-  const frame = dlg.querySelector('iframe');
+  const HOST = 'https://www.youtube-nocookie.com';
+  const items = [...dlg.querySelectorAll('.video-list button')];
+  const frame = () => dlg.querySelector('iframe');
+  /* Swapping the element, rather than its src, keeps videos out of the Back history. */
+  function load(src) {
+    const next = frame().cloneNode();
+    if (src) next.src = src; else next.removeAttribute('src');
+    next.addEventListener('load', () => {
+      if (next.getAttribute('src')) next.contentWindow.postMessage('{"event":"listening"}', HOST);
+    });
+    frame().replaceWith(next);
+  }
+  function mark(id) {
+    const hit = items.find(b => b.dataset.id === id);
+    if (!hit || hit.hasAttribute('aria-current')) return;
+    items.forEach(b => b.removeAttribute('aria-current'));
+    hit.setAttribute('aria-current', 'true');
+    hit.scrollIntoView({ block: 'nearest' });
+  }
+  function play(id, autoplay) {
+    load(HOST + '/embed/' + id + '?list=PLTkYoNxLNgdMdlWWhGqSEVDD-qkEfBSUt&rel=0&enablejsapi=1' + (autoplay ? '&autoplay=1' : ''));
+    mark(id);
+  }
+  items.forEach(b => b.addEventListener('click', () => play(b.dataset.id, true)));
+  /* The player moves on by itself at the end of a video, so follow what it reports. */
+  addEventListener('message', e => {
+    if (e.origin !== HOST || e.source !== frame().contentWindow) return;
+    try {
+      const info = JSON.parse(e.data).info;
+      if (info && info.videoData) mark(info.videoData.video_id);
+    } catch (err) { /* not a player message */ }
+  });
   opener.addEventListener('click', e => {
     e.preventDefault();
-    frame.src = frame.dataset.src;
     dlg.showModal();
+    play(items[0].dataset.id, false);
   });
   dlg.querySelector('.letter-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
-  dlg.addEventListener('close', () => { frame.removeAttribute('src'); opener.focus(); });
+  dlg.addEventListener('close', () => { load(''); opener.focus(); });
 })();
 </script>
 
