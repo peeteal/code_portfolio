@@ -121,6 +121,16 @@ button:disabled { opacity: .55; cursor: wait; }
 .excerpt { margin-top: clamp(30px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 14px clamp(24px, 5vw, 64px); }
 .excerpt p { max-width: 42ch; }
 pre { background: var(--vp-deep); padding: 16px 18px; overflow-x: auto; line-height: 1.55; font-size: .82rem; }
+.city { margin-top: clamp(44px, 6vw, 80px); padding-top: clamp(44px, 6vw, 80px); border-top: 1px solid var(--vp-line); }
+.city .tags, .city .stages code { color: var(--vp-muted); }
+.city .stages li { border-top-color: var(--vp-line); }
+.city .stages .n { color: var(--hot); }
+.vp .city .stages h3 { font-size: 1.12rem; }
+.play-open { display: inline-block; margin-top: 16px; font: 500 .82rem var(--mono); padding: .5em .95em; border: 1px solid var(--vp-ink); color: var(--vp-ink); text-decoration: none; }
+.play-open:hover { background: var(--vp-deep); color: var(--vp-ink); }
+dialog.letter.video { width: min(1100px, calc(100vw - 32px)); }
+.video-frame { aspect-ratio: 16 / 9; background: #000; }
+.video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
 .fig-vp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 22px; margin-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(28px, 4vw, 48px); }
 .fig-vp img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .fig-vp figcaption { color: var(--vp-muted); margin-top: 8px; }
@@ -224,6 +234,7 @@ footer h2 { font-size: 1.1rem; margin-bottom: 8px; }
     <nav aria-label="Projects">
       <a href="#work">Selected work</a>
       <a href="#terrain">Terrain tiles</a>
+      <a href="#city">City generator</a>
       <a href="#crowds">Crowd conversion</a>
       <a href="#usd">USD Transfer</a>
       <a href="#turntable">Turntable system</a>
@@ -373,6 +384,51 @@ if phase_only:
     R = R / denom       # cross-power spectrum (phase-only)
 
 r = np.fft.ifft2(R)</code></pre>
+      </div>
+      <div class="city" id="city">
+        <div class="head">
+          <div>
+            <h2>City generator</h2>
+            <p class="tags">Houdini · VEX · QGIS<br>Master's thesis · CTU in Prague · 2025</p>
+            <a class="play-open" href="https://www.youtube.com/playlist?list=PLTkYoNxLNgdMdlWWhGqSEVDD-qkEfBSUt" aria-haspopup="dialog" aria-controls="playlist">Watch the playlist</a>
+          </div>
+          <div>
+            <p class="lead">My master's thesis, made with Prague's Institute of Planning and Development (IPR). Before a brownfield is rebuilt, residents should be able to see what could stand there. This Houdini generator takes IPR's map data and a chosen set of rules from the Metropolitan Plan of Prague and produces streets, lots and buildings, with variants from a handful of parameters.</p>
+            <p class="lead">It was tested on sites such as Na Dědině, Nová Ruzyně, Dolní Počernice and Velký Háj and reviewed with IPR's urbanists along the way. Each run reports building and road coverage, total floor area and street length, and marks which blocks meet the plan. A whole site generates in about 40 seconds on an older desktop PC.</p>
+          </div>
+        </div>
+        <ol class="stages">
+          <li>
+            <span class="n">1</span>
+            <div><h3>Prepare the data</h3><code>QGIS · BlenderGIS</code></div>
+            <p>IPR's layers for site outlines, planned development, existing streets, parks and height limits go from FileGDB to Shapefile in QGIS, then into 3D through Blender and on to Houdini. A 1 m elevation raster is clipped per site, and the terrain can be masked by height, curvature and slope to keep only buildable ground.</p>
+          </li>
+          <li>
+            <span class="n">2</span>
+            <div><h3>Trace the street graph</h3><code>Tensor fields · VEX</code></div>
+            <p>A tensor field blends grid and radial patterns, the terrain gradient, the site boundary and existing streets, each with its own falloff. Streets are traced along it with fourth-order Runge–Kutta from a priority queue of seed points and snap to nearby junctions. Main streets go first and bound a denser pass of side streets. Houdini networks can't recurse, so the tracer was rewritten as nested loops.</p>
+          </li>
+          <li>
+            <span class="n">3</span>
+            <div><h3>Build roads and junctions</h3><code>Custom SOP network</code></div>
+            <p>Houdini's LABS road generator broke on wide roads, so junctions are built from scratch: arms are sorted by angle, cuts are merged where streets meet at a shallow angle, and the gaps are skinned into quads. Roads are swept as ribbons whose width follows the street's importance.</p>
+          </li>
+          <li>
+            <span class="n">4</span>
+            <div><h3>Split blocks into lots</h3><code>LABS Lot Subdivision</code></div>
+            <p>Roads and pavements are cut out of the site to leave building blocks, and blocks that break the plan's buildability rule are dropped. Each block is pre-split with a grid so the pieces are close to convex, then divided into lots aligned to its longest edge. Lots without street frontage can be left empty as courtyards.</p>
+          </li>
+          <li>
+            <span class="n">5</span>
+            <div><h3>Raise buildings and roofs</h3><code>PolyExpand2D · PolyExtrude</code></div>
+            <p>Lots are inset and extruded floor by floor, up to the limit read from the height-regulation layer. Larger footprints can become blocks of five floors or more, and the rest stay at four or fewer. Roofs are flat, hipped or mansard within set pitch ranges, and fall back to flat when the shape doesn't allow them.</p>
+          </li>
+          <li>
+            <span class="n">6</span>
+            <div><h3>Fit to the terrain</h3><code>HeightField Flatten</code></div>
+            <p>The terrain is flattened under roads and pavements and the geometry is projected onto it. Each building sits at the average height of its lot's street edge, and the ground under its footprint is levelled to match.</p>
+          </li>
+        </ol>
       </div>
       <div class="fig-vp">
         <figure>
@@ -601,6 +657,33 @@ r = np.fft.ifft2(R)</code></pre>
   dlg.querySelector('.letter-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', () => opener.focus());
+})();
+</script>
+
+<dialog class="letter video" id="playlist" aria-label="City generator playlist">
+  <div class="letter-bar">
+    <a href="https://www.youtube.com/playlist?list=PLTkYoNxLNgdMdlWWhGqSEVDD-qkEfBSUt" target="_blank" rel="noopener">Open on YouTube</a>
+    <button class="letter-close" type="button">Close</button>
+  </div>
+  <div class="video-frame">
+    <iframe data-src="https://www.youtube-nocookie.com/embed/videoseries?list=PLTkYoNxLNgdMdlWWhGqSEVDD-qkEfBSUt&amp;rel=0" title="Procedural generation of urban plannings according to rules, YouTube playlist" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+  </div>
+</dialog>
+
+<script>
+(() => {
+  const dlg = document.getElementById('playlist');
+  const opener = document.querySelector('.play-open');
+  if (!dlg || !opener || typeof dlg.showModal !== 'function') return;
+  const frame = dlg.querySelector('iframe');
+  opener.addEventListener('click', e => {
+    e.preventDefault();
+    frame.src = frame.dataset.src;
+    dlg.showModal();
+  });
+  dlg.querySelector('.letter-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { frame.removeAttribute('src'); opener.focus(); });
 })();
 </script>
 
