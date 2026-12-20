@@ -122,6 +122,7 @@ button:disabled { opacity: .55; cursor: wait; }
 .excerpt p { max-width: 42ch; }
 pre { background: var(--vp-deep); padding: 16px 18px; overflow-x: auto; line-height: 1.55; font-size: .82rem; }
 .city { margin-top: clamp(44px, 6vw, 80px); padding-top: clamp(44px, 6vw, 80px); border-top: 1px solid var(--vp-line); }
+.city .lead.wide { max-width: none; margin-top: clamp(18px, 2.5vw, 28px); }
 .city .tags, .city .stages code { color: var(--vp-muted); }
 .city .stages li { border-top-color: var(--vp-line); }
 .city .stages .n { color: var(--hot); }
@@ -424,9 +425,9 @@ r = np.fft.ifft2(R)</code></pre>
           </div>
           <div>
             <p class="lead">My master's thesis, made with Prague's Institute of Planning and Development (IPR). The goal was statistical research on theoretical configurations of a site: generate concrete versions that follow the planning rules, measure them, and show how they could look at a designated level of detail. The Houdini generator takes IPR's map data and a chosen set of rules from the Metropolitan Plan of Prague and produces streets, lots and buildings, with variants from a handful of parameters.</p>
-            <p class="lead">It was tested on sites such as Na Dědině, Nová Ruzyně, Dolní Počernice and Velký Háj and reviewed with IPR's urbanists along the way. Each run reports building and road coverage, total floor area and street length, and marks which blocks meet the plan. A whole site generates in about 40 seconds on an older desktop PC.</p>
           </div>
         </div>
+        <p class="lead wide">It was tested on sites such as Na Dědině, Nová Ruzyně, Dolní Počernice and Velký Háj and reviewed with IPR's urbanists along the way. Each run reports building and road coverage, total floor area and street length, and marks which blocks meet the plan. A whole site generates in about 40 seconds on an older desktop PC.</p>
         <ol class="stages">
           <li>
             <span class="n">1</span>
